@@ -16,11 +16,13 @@ jobs:
           distribution: temurin
           java-version: 17
       - run: mkdir -p www && cp index.html www/
-      - run: npm install
-      - name: Add reminder and voice plugins
+      - name: Set up Capacitor and plugins
         run: |
-          MAJOR=$(node -p "require('@capacitor/core/package.json').version.split('.')[0]")
-          npm install "@capacitor/local-notifications@^$MAJOR" "@capacitor-community/speech-recognition@^$MAJOR"
+          [ -f package.json ] || npm init -y
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6 @capacitor-community/speech-recognition@6
+          if [ ! -f capacitor.config.json ] && [ ! -f capacitor.config.ts ]; then
+            echo '{"appId":"com.levelup.app","appName":"LEVEL UP","webDir":"www"}' > capacitor.config.json
+          fi
       - run: npx cap add android
       - name: Add Android permissions
         run: |
