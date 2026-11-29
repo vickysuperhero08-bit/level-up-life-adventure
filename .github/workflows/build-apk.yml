@@ -15,12 +15,20 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - run: mkdir -p www && cp index.html www/
-      - run: npm install
-      - run: npx cap add android
-      - run: pip install pillow
+      - name: Prepare Android project
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+          npm init -y
+          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6 @capacitor-community/speech-recognition@6
+          npx cap init "LEVEL UP" com.levelup.lifeadventure --web-dir www
+          npx cap add android
+          npx cap sync android
+          sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO"/><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/><uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><application#' android/app/src/main/AndroidManifest.xml
       - name: Set app icon
         run: |
+          sudo apt-get update -y
+          sudo apt-get install -y python3-pil
           find android/app/src/main/res -path '*mipmap*' -name 'ic_launcher*' -delete
           python3 - <<'EOF'
           from PIL import Image
@@ -33,8 +41,11 @@ jobs:
               im.save(p + '/ic_launcher.png')
               im.save(p + '/ic_launcher_round.png')
           EOF
-      - run: npx cap sync android
-      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - name: Build debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: LevelUp-APK
