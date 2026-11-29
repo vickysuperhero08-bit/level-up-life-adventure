@@ -15,37 +15,36 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - name: Prepare Android project
+      - run: mkdir -p www && cp index.html www/
+      - run: npm install
+      - name: Add reminder and voice plugins
         run: |
-          mkdir -p www
-          cp index.html www/index.html
-          npm init -y
-          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6 @capacitor-community/speech-recognition@6
-          npx cap init "LEVEL UP" com.levelup.lifeadventure --web-dir www
-          npx cap add android
-          npx cap sync android
-          sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO"/><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/><uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><application#' android/app/src/main/AndroidManifest.xml
-      - name: Set app icon
+          MAJOR=$(node -p "require('@capacitor/core/package.json').version.split('.')[0]")
+          npm install "@capacitor/local-notifications@^$MAJOR" "@capacitor-community/speech-recognition@^$MAJOR"
+      - run: npx cap add android
+      - name: Add Android permissions
         run: |
-          sudo apt-get update -y
-          sudo apt-get install -y python3-pil
-          find android/app/src/main/res -path '*mipmap*' -name 'ic_launcher*' -delete
           python3 - <<'EOF'
-          from PIL import Image
-          import os
-          src = Image.open('icon-1024.png').convert('RGB')
-          for d, s in [('mdpi',48),('hdpi',72),('xhdpi',96),('xxhdpi',144),('xxxhdpi',192)]:
-              p = 'android/app/src/main/res/mipmap-' + d
-              os.makedirs(p, exist_ok=True)
-              im = src.resize((s, s), Image.LANCZOS)
-              im.save(p + '/ic_launcher.png')
-              im.save(p + '/ic_launcher_round.png')
+          p = 'android/app/src/main/AndroidManifest.xml'
+          s = open(p).read()
+          perms = [
+            'android.permission.POST_NOTIFICATIONS',
+            'android.permission.RECORD_AUDIO',
+            'android.permission.MODIFY_AUDIO_SETTINGS',
+            'android.permission.RECEIVE_BOOT_COMPLETED',
+            'android.permission.SCHEDULE_EXACT_ALARM',
+            'android.permission.USE_EXACT_ALARM',
+          ]
+          add = ''
+          for x in perms:
+              if x not in s:
+                  add += '    <uses-permission android:name="%s"/>\n' % x
+          add += '    <queries><intent><action android:name="android.speech.RecognitionService"/></intent></queries>\n'
+          s = s.replace('<application', add + '    <application', 1)
+          open(p, 'w').write(s)
           EOF
-      - name: Build debug APK
-        working-directory: android
-        run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug
+      - run: npx cap sync android
+      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: LevelUp-APK
