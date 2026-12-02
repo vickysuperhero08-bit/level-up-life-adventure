@@ -10,6 +10,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -17,11 +18,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+
       - name: Prepare Android project
         run: |
           mkdir www
           cp index.html www/index.html
-          cp icon-1024.png 
+          cp icon-1024.png www/icon.png
           npm init -y
           npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6
           npx cap init "LEVEL UP" com.levelup.lifeadventure --web-dir www
@@ -40,4 +42,20 @@ jobs:
               os.makedirs(p, exist_ok=True)
               r = im.resize((n, n), Image.LANCZOS)
               for f in ('ic_launcher.png', 'ic_launcher_round.png'):
-           
+                  r.save(p + '/' + f)
+          PY
+      - name: Build debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LevelUp-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish download link
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk LevelUp.apk
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest LevelUp.apk --target "$GITHUB_SHA" --title "LEVEL UP (latest)" --notes "Download LevelUp.apk and install it on your Android phone." --latest
