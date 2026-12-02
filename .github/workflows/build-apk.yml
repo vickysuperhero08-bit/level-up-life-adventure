@@ -21,7 +21,7 @@ jobs:
         run: |
           mkdir www
           cp index.html www/index.html
-          cp icon-1024.png www/icon.png
+          cp icon-1024.png 
           npm init -y
           npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6
           npx cap init "LEVEL UP" com.levelup.lifeadventure --web-dir www
