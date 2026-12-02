@@ -1,8 +1,5 @@
 name: Build APK
-on:
-  workflow_dispatch:
-  push:
-    branches: [main]
+on: workflow_dispatch
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -15,38 +12,19 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - run: mkdir -p www && cp index.html www/
-      - name: Set up Capacitor and plugins
+      - name: Prepare Android project
         run: |
-          [ -f package.json ] || npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6 @capacitor-community/speech-recognition@6
-          if [ ! -f capacitor.config.json ] && [ ! -f capacitor.config.ts ]; then
-            echo '{"appId":"com.levelup.app","appName":"LEVEL UP","webDir":"www"}' > capacitor.config.json
-          fi
-      - run: npx cap add android
-      - name: Add Android permissions
-        run: |
-          python3 - <<'EOF'
-          p = 'android/app/src/main/AndroidManifest.xml'
-          s = open(p).read()
-          perms = [
-            'android.permission.POST_NOTIFICATIONS',
-            'android.permission.RECORD_AUDIO',
-            'android.permission.MODIFY_AUDIO_SETTINGS',
-            'android.permission.RECEIVE_BOOT_COMPLETED',
-            'android.permission.SCHEDULE_EXACT_ALARM',
-            'android.permission.USE_EXACT_ALARM',
-          ]
-          add = ''
-          for x in perms:
-              if x not in s:
-                  add += '    <uses-permission android:name="%s"/>\n' % x
-          add += '    <queries><intent><action android:name="android.speech.RecognitionService"/></intent></queries>\n'
-          s = s.replace('<application', add + '    <application', 1)
-          open(p, 'w').write(s)
-          EOF
-      - run: npx cap sync android
-      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+          mkdir www
+          cp index.html www/index.html
+          npm init -y
+          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6 @capacitor-community/speech-recognition@6
+          npx cap init "LEVEL UP" com.levelup.lifeadventure --web-dir www
+          npx cap add android
+          npx cap sync android
+          sed -i 's#</manifest>#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.RECORD_AUDIO"/><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/><uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/><uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/><queries><intent><action android:name="android.speech.RecognitionService"/></intent></queries></manifest>#' android/app/src/main/AndroidManifest.xml
+      - name: Build debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: LevelUp-APK
