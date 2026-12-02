@@ -21,7 +21,7 @@ jobs:
         run: |
           mkdir www
           cp index.html www/index.html
-          cp icon.png www/icon.png
+          cp icon-1024.png www/icon.png
           npm init -y
           npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6
           npx cap init "LEVEL UP" com.levelup.lifeadventure --web-dir www
@@ -32,7 +32,7 @@ jobs:
           python3 - <<'PY'
           import os, shutil
           from PIL import Image
-          im = Image.open('icon.png').convert('RGBA')
+          im = Image.open('icon-1024.png').convert('RGBA')
           base = 'android/app/src/main/res'
           shutil.rmtree(base + '/mipmap-anydpi-v26', ignore_errors=True)
           for d, n in {'mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhdpi': 192}.items():
