@@ -13,16 +13,34 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Prepare Android project
         run: |
           mkdir www
           cp index.html www/index.html
+          cp icon.png www/icon.png
           npm init -y
           npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6 @capacitor-community/speech-recognition@6
           npx cap init "LEVEL UP" com.levelup.lifeadventure --web-dir www
           npx cap add android
           npx cap sync android
           sed -i 's#</manifest>#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.RECORD_AUDIO"/><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/><uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/><uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/><queries><intent><action android:name="android.speech.RecognitionService"/></intent></queries></manifest>#' android/app/src/main/AndroidManifest.xml
+          pip install pillow
+          python3 - <<'PY'
+          import os, shutil
+          from PIL import Image
+          im = Image.open('icon.png').convert('RGBA')
+          base = 'android/app/src/main/res'
+          shutil.rmtree(base + '/mipmap-anydpi-v26', ignore_errors=True)
+          for d, n in {'mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhdpi': 192}.items():
+              p = base + '/mipmap-' + d
+              os.makedirs(p, exist_ok=True)
+              r = im.resize((n, n), Image.LANCZOS)
+              for f in ('ic_launcher.png', 'ic_launcher_round.png'):
+                  r.save(p + '/' + f)
+          PY
       - name: Build debug APK
         working-directory: android
         run: ./gradlew assembleDebug
