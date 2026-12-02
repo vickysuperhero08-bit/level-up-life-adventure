@@ -57,4 +57,3 @@ jobs:
           cp android/app/build/outputs/apk/debug/app-debug.apk LevelUp.apk
           gh release delete latest --yes --cleanup-tag || true
           gh release create latest LevelUp.apk --target "$GITHUB_SHA" --title "LEVEL UP (latest)" --notes "Download LevelUp.apk and install it on your Android phone." --latest
-          
