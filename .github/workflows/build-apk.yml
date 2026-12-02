@@ -1,5 +1,4 @@
-
-          name: Build APK
+name: Build APK
 on: workflow_dispatch
 permissions:
   contents: write
@@ -24,11 +23,11 @@ jobs:
           cp index.html www/index.html
           cp icon.png www/icon.png
           npm init -y
-          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6 @capacitor-community/speech-recognition@6
+          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6
           npx cap init "LEVEL UP" com.levelup.lifeadventure --web-dir www
           npx cap add android
           npx cap sync android
-          sed -i 's#</manifest>#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.RECORD_AUDIO"/><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/><uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/><uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/><queries><intent><action android:name="android.speech.RecognitionService"/></intent></queries></manifest>#' android/app/src/main/AndroidManifest.xml
+          sed -i 's#</manifest>#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.RECORD_AUDIO"/><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/><uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/><uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/></manifest>#' android/app/src/main/AndroidManifest.xml
           pip install pillow
           python3 - <<'PY'
           import os, shutil
@@ -58,3 +57,4 @@ jobs:
           cp android/app/build/outputs/apk/debug/app-debug.apk LevelUp.apk
           gh release delete latest --yes --cleanup-tag || true
           gh release create latest LevelUp.apk --target "$GITHUB_SHA" --title "LEVEL UP (latest)" --notes "Download LevelUp.apk and install it on your Android phone." --latest
+          
