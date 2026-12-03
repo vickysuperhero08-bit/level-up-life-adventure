@@ -27,7 +27,7 @@ const K='levelup_v1',DEF=()=>({name:'',quests:[],cats:['Fitness','Education','Ca
 function norm(j){const d=DEF();j=(j&&typeof j=='object')?j:{};const s=Object.assign(d,j);['quests','cats','missions','hist','ach'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=DEF()[k]});if(!s.cats.length)s.cats=DEF().cats;if(typeof s.name!='string')s.name='';s.cfg=Object.assign(DEF().cfg,j.cfg||{});s.cfg.xp=Object.assign(DEF().cfg.xp,(j.cfg&&j.cfg.xp)||{});return s}
 let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}S=norm(S);
 // Notifications default to ON; Android permission remains controlled by the OS.
-S.cfg.n=true;
+// Keep the saved notification preference; DEF() enables it only for new installs.
 const sv=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}nsync()};
 const db=new Promise((ok,no)=>{try{const q=indexedDB.open('lu',1);q.onupgradeneeded=()=>q.result.createObjectStore('a');q.onsuccess=()=>ok(q.result);q.onerror=no}catch(e){no()}});
 db.catch(()=>{});
@@ -145,7 +145,7 @@ if(sm){const cx='You are the AI Life Mentor inside the LEVEL UP life-RPG app. Gi
 try{const a=await sm(MH.map((m,k)=>k==0?{role:m.role,content:cx+'\n\nPlayer message: '+m.content}:m),{cache:false});out=a.text}catch(e){}}
 if(!out){await new Promise(r=>setTimeout(r,700));out=lm(t)}
 MH.push({role:'assistant',content:out});md();if($('#mb')){$('#mb').disabled=false;$('#mb').textContent='Ask'}}
-const NA=()=>!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+const NA=()=>!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 async function nsync(){try{if(!NA())return;const LN=window.LocalNotifications,pd=await LN.getPending();if(pd.notifications.length)await LN.cancel({notifications:pd.notifications});if(!S.cfg.n)return;const L=[],now=new Date(),hm=S.cfg.t.split(':').map(Number);let id=1;
 const add=(m,d)=>{if(d>now&&L.length<60)L.push({id:id++,title:m[0],body:m[1],channelId:'levelup',schedule:{at:d,allowWhileIdle:true}})};
 S.quests.forEach(q=>{if(q.done)return;
@@ -158,7 +158,7 @@ const LOGOSVG=z=>`<svg viewBox="0 0 100 100" width="${z}" height="${z}" fill="no
 const LOGO=z=>`<img src="icon.png" width="${z}" height="${z}" alt="" style="border-radius:22%;flex:none" onerror="this.outerHTML=LOGOSVG(${z})">`;
 let p=0;const li=setInterval(()=>{p+=10;$('#lb').style.width=p+'%';if(p>=100){clearInterval(li);$('#ld').style.display='none'}},150);
 async function initNotifications(){
- if(!NA())return;
+ if(!NA()||!S.cfg.n)return;
  try{
   const LN=window.LocalNotifications;
   let p=await LN.checkPermissions();
