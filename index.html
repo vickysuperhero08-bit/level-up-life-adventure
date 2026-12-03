@@ -116,7 +116,7 @@ const NO=[
 ['🛡️ Get back in the fight!','“{q}” missed its deadline. Come back stronger and complete it now.'],
 ['🔥 Rise again, hero!','A missed deadline is not the end. Finish “{q}” and turn it into your comeback story.']];
 const pk=(a,n)=>a[Math.abs(n)%a.length],fill=(m,q)=>[m[0],m[1].split('{q}').join(q)];
-function tick(){if(!S.cfg.n||!('Notification' in window)||Notification.permission!='granted')return;const n=new Date(),hm=pad(n.getHours())+':'+pad(n.getMinutes()),nf=(a,b)=>{try{new Notification(a,{body:b})}catch(e){}};
+function tick(){if(NA()||!S.cfg.n||!('Notification' in window)||Notification.permission!='granted')return;const n=new Date(),hm=pad(n.getHours())+':'+pad(n.getMinutes()),nf=(a,b)=>{try{new Notification(a,{body:b})}catch(e){}};
 S.quests.forEach(q=>{if(!q.done&&q.rem&&!q.rn&&q.rem<=today()+'T'+hm){q.rn=1;const m=fill(pk(NQ,q.id%97+n.getDate()),q.title);nf(m[0],m[1]);sv()}});
 if(hm>=S.cfg.t&&S.ln!=today()){const u=S.quests.filter(q=>!q.done&&(!q.due||q.due<=today())).length+sched(today()).filter(m=>!m.log[today()]).length;S.ln=today();sv();if(u){const m=pk(ND,n.getDate()+n.getMonth());nf(m[0],m[1])}}}
 setInterval(tick,30000);
