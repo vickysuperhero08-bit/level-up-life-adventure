@@ -76,5 +76,9 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk LevelUp.apk
-          gh release delete latest --yes --cleanup-tag || true
-          gh release create latest LevelUp.apk --target "$GITHUB_SHA" --title "LEVEL UP (latest)" --notes "Download LevelUp.apk and install it on your Android phone." --latest
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest LevelUp.apk --clobber
+            gh release edit latest --title "LEVEL UP (latest)" --notes "Download LevelUp.apk and install it on your Android phone." --latest
+          else
+            gh release create latest LevelUp.apk --target "$GITHUB_SHA" --title "LEVEL UP (latest)" --notes "Download LevelUp.apk and install it on your Android phone." --latest
+          fi
