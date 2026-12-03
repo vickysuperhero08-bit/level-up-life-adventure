@@ -1,7 +1,10 @@
 
 name: Build APK
 
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
 
 permissions:
   contents: write
@@ -33,7 +36,9 @@ jobs:
           cp icon-1024.png www/icon.png
 
           npm init -y
-          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6
+          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6 esbuild@0.24.2
+
+          npx esbuild notifications-entry.js --bundle --format=iife --outfile=www/plugins.js
 
           npx cap init "LEVEL UP" com.levelup.lifeadventure --web-dir www
           npx cap add android
