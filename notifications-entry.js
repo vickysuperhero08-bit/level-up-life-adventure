@@ -1,5 +1,7 @@
-import { LocalNotifications } from '@capacitor/local-notifications';
+import { registerPlugin } from '@capacitor/core';
 
-// Keep Capacitor's native bridge on window.Capacitor intact.
-// The app's HTML loads this bundle before using the plugin.
+// Register the native LocalNotifications plugin through Capacitor's public
+// registerPlugin() export. Do not replace window.Capacitor: the native bridge
+// owns that global and it must remain untouched.
+const LocalNotifications = registerPlugin('LocalNotifications');
 window.LocalNotifications = LocalNotifications;
