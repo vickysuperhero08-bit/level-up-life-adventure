@@ -1,7 +1,5 @@
-import { registerPlugin } from '@capacitor/core';
+import { LocalNotifications } from '@capacitor/local-notifications';
 
-// Register the native LocalNotifications plugin through Capacitor's public
-// registerPlugin() export. Do not replace window.Capacitor: the native bridge
-// owns that global and it must remain untouched.
-const LocalNotifications = registerPlugin('LocalNotifications');
+// Use the plugin's official Capacitor v6 registration.
+// Do not overwrite window.Capacitor: Android injects the native bridge there.
 window.LocalNotifications = LocalNotifications;
