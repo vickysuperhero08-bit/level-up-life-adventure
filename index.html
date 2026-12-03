@@ -20,6 +20,7 @@ nav button{flex:1;background:none;border-radius:0;color:var(--mu);font-size:.72e
 </style></head><body>
 <div id="ld"><img id="lgi" src="icon.png" width="170" height="170" alt="LEVEL UP" style="border-radius:34px;animation:cl 1s ease-in-out infinite alternate" onerror="this.style.display='none';document.getElementById('lgf').style.display='block'"><div id="lgf" style="display:none"><svg viewBox="0 0 100 100" width="120" height="120" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M8 92H28V74H48V56H68V38H92" stroke="#f5b942" stroke-width="5"/><circle cx="60" cy="22" r="6" fill="#ece8ff" stroke="none"/><path d="M60 30L58 46L66 44L72 38M58 46L56 56M60 32L68 36M60 32L52 38" stroke="#8b5cf6" stroke-width="4.5"/></svg><h1>LEVEL UP</h1><div class="mu">Your Life Adventure</div></div><p>IS IT TIME TO BE A HERO?</p><div class="bar"><i id="lb" style="width:0"></i></div></div>
 <div id="toast"></div><div id="app"></div><div id="m"></div>
+<script src="plugins.js"></script>
 <script>
 const $=s=>document.querySelector(s),E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const K='levelup_v1',DEF=()=>({name:'',quests:[],cats:['Fitness','Education','Career','Personal Development','Discipline'],missions:[],hist:[],ach:[],ln:'',cfg:{xp:{Easy:10,Medium:25,Hard:50,Epic:100},n:true,t:'20:00',snd:true}});
@@ -94,8 +95,8 @@ function sv2(){const c=S.cfg;return`<h3>Settings</h3><div class="c"><b>Player na
 <div class="c"><button onclick="nav('skills')">💪 My Skills – Personal Growth</button></div>
 <div class="c"><b>Data</b><div class="row"><button onclick="ex()">Export</button><button class="o" onclick="im()">Import</button><button class="r" onclick="ask('Erase ALL data? This cannot be undone.',()=>{S=DEF();sv();ap('clr').catch(()=>{});location.reload()})">Reset</button></div></div>
 <div class="c"><b>About</b><p class="mu">LEVEL UP – Your Life Adventure. Everything is stored on this device. No account, no tracking, nothing is sent anywhere. Voice recordings stay on your device.</p></div>`}
-async function mkch(){try{await Capacitor.registerPlugin('LocalNotifications').createChannel({id:'levelup',name:'Quest reminders',description:'Reminders for your quests and daily missions',importance:4,visibility:1,vibration:true})}catch(e){}}
-async function nt(el){if(NA()&&el.checked){let msg='';try{const LN=Capacitor.registerPlugin('LocalNotifications');let p=await LN.checkPermissions();if(p.display!='granted')p=await LN.requestPermissions();S.cfg.n=p.display=='granted';if(S.cfg.n)await mkch();else msg='Notifications are blocked. Open phone Settings > Apps > LEVEL UP > Notifications, turn them on, then tick this box again.'}catch(e){S.cfg.n=false;msg='Notification support is missing in this build ('+((e&&e.message)||'error')+')'}el.checked=S.cfg.n;if(msg)toast(msg);sv();return}
+async function mkch(){try{await window.LocalNotifications.createChannel({id:'levelup',name:'Quest reminders',description:'Reminders for your quests and daily missions',importance:4,visibility:1,vibration:true})}catch(e){}}
+async function nt(el){if(NA()&&el.checked){let msg='';try{const LN=window.LocalNotifications;let p=await LN.checkPermissions();if(p.display!='granted')p=await LN.requestPermissions();S.cfg.n=p.display=='granted';if(S.cfg.n)await mkch();else msg='Notifications are blocked. Open phone Settings > Apps > LEVEL UP > Notifications, turn them on, then tick this box again.'}catch(e){S.cfg.n=false;msg='Notification support is missing in this build ('+((e&&e.message)||'error')+')'}el.checked=S.cfg.n;if(msg)toast(msg);sv();return}
 if(!el.checked){S.cfg.n=false;return sv()}if(!('Notification' in window)){el.checked=false;return toast('Notifications not supported here')}const p=await Notification.requestPermission();S.cfg.n=p=='granted';el.checked=S.cfg.n;if(!S.cfg.n)toast('Permission was not granted');sv()}
 // Original anime-style motivation messages (written for this app, not taken from any show)
 const NQ=[
@@ -145,7 +146,7 @@ try{const a=await sm(MH.map((m,k)=>k==0?{role:m.role,content:cx+'\n\nPlayer mess
 if(!out){await new Promise(r=>setTimeout(r,700));out=lm(t)}
 MH.push({role:'assistant',content:out});md();if($('#mb')){$('#mb').disabled=false;$('#mb').textContent='Ask'}}
 const NA=()=>!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
-async function nsync(){try{if(!NA())return;const LN=Capacitor.registerPlugin('LocalNotifications'),pd=await LN.getPending();if(pd.notifications.length)await LN.cancel({notifications:pd.notifications});if(!S.cfg.n)return;const L=[],now=new Date(),hm=S.cfg.t.split(':').map(Number);let id=1;
+async function nsync(){try{if(!NA())return;const LN=window.LocalNotifications,pd=await LN.getPending();if(pd.notifications.length)await LN.cancel({notifications:pd.notifications});if(!S.cfg.n)return;const L=[],now=new Date(),hm=S.cfg.t.split(':').map(Number);let id=1;
 const add=(m,d)=>{if(d>now&&L.length<60)L.push({id:id++,title:m[0],body:m[1],channelId:'levelup',schedule:{at:d,allowWhileIdle:true}})};
 S.quests.forEach(q=>{if(q.done)return;
 if(q.rem){const d=new Date(q.rem);if(!isNaN(d)){add(fill(pk(NQ,q.id%97+d.getDate()),q.title),d);add(fill(pk(NQ,q.id%97+d.getDate()+1),q.title),new Date(d.getTime()+3600000))}}
@@ -159,7 +160,7 @@ let p=0;const li=setInterval(()=>{p+=10;$('#lb').style.width=p+'%';if(p>=100){cl
 async function initNotifications(){
  if(!NA())return;
  try{
-  const LN=Capacitor.registerPlugin('LocalNotifications');
+  const LN=window.LocalNotifications;
   let p=await LN.checkPermissions();
   if(p.display!=='granted')p=await LN.requestPermissions();
   S.cfg.n=p.display==='granted';
