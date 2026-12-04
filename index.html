@@ -79,7 +79,7 @@ sv();closeM();r();toast('Quest saved')}
 async function det(id){const q=S.quests.find(q=>q.id==id);M(`<h2>${E(q.title)}</h2><p>${E(q.desc)||'<span class="mu">No description</span>'}</p><div class="row"><span class="tag">${E(q.cat)}</span><span class="tag">${q.diff} · ${S.cfg.xp[q.diff]} XP</span><span class="tag">${q.pri} priority</span>${q.due?`<span class="tag ${od(q)?'od':''}">Due ${q.due}</span>`:''}${q.rem?`<span class="tag">⏰ ${q.rem.replace('T',' ')}</span>`:''}</div>${q.done?`<p class="mu">✅ Completed ${q.at||''}</p>`:''}<div id="da"></div>${q.tx?`<div class="c"><b>Transcription</b><p>${E(q.tx)}</p></div>`:''}
 <div class="row">${q.done?'':`<button class="y" onclick="cq(${id})">✔ Complete</button>`}<button onclick="qf(${id})">Edit</button><button class="r" onclick="ask('Delete this quest? Earned XP stays.',()=>dq(${id}))">Delete</button><button class="o" onclick="closeM()">Close</button></div>`);
 if(q.aud)try{const b=await ap('get','q'+id);if(b&&$('#da'))$('#da').innerHTML=`<audio controls src="${URL.createObjectURL(b)}" style="width:100%"></audio>`}catch(e){}}
-function cq(id){const q=S.quests.find(q=>q.id==id);if(q.done)return;q.done=true;q.at=today();award('q'+id,q.title,q.cat,S.cfg.xp[q.diff]);closeM();r()}
+function cq(id){const q=S.quests.find(q=>q.id==id);if(!q||q.done)return;q.done=true;q.at=today();award('q'+id,q.title,q.cat,S.cfg.xp[q.diff]);sv();closeM();r()}
 function dq(id){S.quests=S.quests.filter(q=>q.id!=id);ap('del','q'+id).catch(()=>{});sv();closeM();r()}
 function dv(){const t=sched(today());return`<h3>Daily missions</h3><div class="c"><input id="mt" placeholder="New daily mission"><div class="row"><select class="f" id="ms"><option value="d">Every day</option><option value="wd">Weekdays</option><option value="we">Weekends</option></select><button class="y" onclick="am()">Add</button></div></div>
 <div class="c"><div class="row"><b class="f">Today</b><span>${t.filter(m=>m.log[today()]).length}/${t.length} · 🔥 ${streak()}</span></div><div class="bar"><i style="width:${t.length?t.filter(m=>m.log[today()]).length/t.length*100:0}%"></i></div></div>
@@ -88,7 +88,7 @@ ${t.map(m=>`<div class="c row ${m.log[today()]?'dn':''}"><h3 class="f">${E(m.tit
 function am(){const t=$('#mt').value.trim();if(!t)return toast('Enter a mission name');S.missions.push({id:Date.now(),title:t,sch:$('#ms').value,cr:today(),log:{},rem:''});sv();r()}
 function setMissionReminder(id,value){const m=S.missions.find(x=>x.id==id);if(!m)return;m.rem=value||'';sv();toast(value?'Daily Mission reminder saved':'Daily Mission reminder removed')}
 function missionDetail(id){const m=S.missions.find(x=>x.id==id);if(!m)return toast('This mission no longer exists');M(`<h2>${E(m.title)}</h2><p class="mu">${({d:'Every day',wd:'Weekdays',we:'Weekends'}[m.sch])}</p><p>Reminder: ${m.rem||'Not set'}</p><div class="row">${!m.log[today()]&&on(m,today())?`<button class="y" onclick="cm(${id});closeM()">✔ Complete today</button>`:''}<button class="o" onclick="nav('daily');closeM()">Open Daily Missions</button><button class="o" onclick="closeM()">Close</button></div>`)}
-function cm(id){const m=S.missions.find(m=>m.id==id);if(m.log[today()])return;m.log[today()]=1;award('m'+id+today(),m.title,'Discipline',10);if(dayDone(today()))toast('All missions done! 🔥 Streak '+streak());r()}
+function cm(id){const m=S.missions.find(m=>m.id==id);if(!m||m.log[today()])return;m.log[today()]=1;award('m'+id+today(),m.title,'Discipline',10);sv();if(dayDone(today()))toast('All missions done! 🔥 Streak '+streak());r()}
 function kv(){return`<h3>My Skills</h3>`+skills().map(s=>{const h=sx(s),x=h.reduce((a,b)=>a+b.xp,0);return`<div class="c"><div class="row"><b class="f">${E(s)}</b><span>Lv ${Math.floor(x/100)+1} · ${x} XP</span></div><div class="bar"><i style="width:${x%100}%"></i></div><div class="mu">${h.length} completed ${h.length==1?'task':'tasks'} contributed</div><details><summary class="mu">History</summary>${h.slice().reverse().map(e=>`<div class="mu">${e.date} · ${E(e.title)} <b style="color:var(--gn)">+${e.xp}</b></div>`).join('')||'<div class="mu">Nothing yet. Complete a quest to grow this skill.</div>'}</details></div>`}).join('')}
 function sv2(){const c=S.cfg;return`<h3>Settings</h3><div class="c"><b>Player name</b><div class="row"><input class="f" id="pn" value="${E(S.name)}"><button onclick="setName($('#pn').value)">Save</button></div></div>
 <div class="c"><b>Notifications &amp; reminders</b><label class="row"><input type="checkbox" style="width:auto" ${c.n?'checked':''} onchange="nt(this)"> Remind me about unfinished quests</label><label class="mu">Daily reminder time</label><input type="time" value="${c.t}" onchange="S.cfg.t=this.value;sv()"><div class="mu">${NA()?'Reminders arrive even when the app is closed.':'Reminders only show while this page is open (browser limit). Install the Android app for full reminders.'}</div></div>
@@ -149,28 +149,61 @@ if(!out){await new Promise(r=>setTimeout(r,700));out=lm(t)}
 MH.push({role:'assistant',content:out});md();if($('#mb')){$('#mb').disabled=false;$('#mb').textContent='Ask'}}
 const NA=()=>!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 const notificationId=value=>{let h=2166136261;for(const ch of String(value)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return (h>>>0)%2000000000+1};
+let notificationSyncQueue=Promise.resolve();
 async function nsync(){
+ notificationSyncQueue=notificationSyncQueue.then(nsyncNow,nsyncNow);
+ return notificationSyncQueue;
+}
+async function nsyncNow(){
  if(!NA())return;
  try{
   const LN=window.LocalNotifications;
   if(!LN)throw new Error('Local Notifications plugin is missing from this APK');
+  const permission=await LN.checkPermissions();
+  if(permission.display!=='granted'||!S.cfg.n)return;
+  await mkch();
   const pending=await LN.getPending();
   if(pending.notifications.length)await LN.cancel({notifications:pending.notifications});
-  if(!S.cfg.n)return;
-  await mkch();
   const list=[],now=new Date(),general=S.cfg.t.split(':').map(Number);
-  const add=(key,msg,date)=>{if(date instanceof Date&&!isNaN(date)&&date>now&&list.length<450)list.push({id:notificationId(key),title:msg[0],body:msg[1],channelId:'levelup',schedule:{at:date,allowWhileIdle:true}})};
-  S.quests.forEach(q=>{if(q.done||!q.rem)return;const date=new Date(q.rem);if(!isNaN(date))add('quest:'+q.id,fill(pk(NQ,q.id+date.getDate()),q.title),date)});
-  S.quests.forEach(q=>{if(q.done||!q.due)return;const date=new Date(q.due+'T09:00:00');if(!isNaN(date)){date.setDate(date.getDate()+1);add('overdue:'+q.id,fill(pk(NO,q.id),q.title),date)}});
-  for(let day=0;day<8;day++){
-   const date=new Date();date.setDate(date.getDate()+day);const key=fd(date);
-   S.missions.filter(m=>m.rem&&on(m,key)&&!m.log[key]).forEach(m=>add('mission:'+m.id+':'+key,['🔥 Daily Mission reminder',m.title+' is still waiting. Complete it today!'],new Date(key+'T'+m.rem+':00')));
+  const add=(key,msg,date)=>{
+   if(!(date instanceof Date)||isNaN(date)||date<=now)return;
+   if(list.length<450)list.push({id:notificationId(key),title:msg[0],body:msg[1],channelId:'levelup',schedule:{at:date,allowWhileIdle:true}});
+  };
+  // One-time reminders use the exact date and time chosen in the quest editor.
+  S.quests.forEach(q=>{
+   if(q.done||!q.rem)return;
+   const date=new Date(q.rem);
+   if(!isNaN(date))add('quest:'+q.id,fill(pk(NQ,q.id+date.getDate()),q.title),date);
+  });
+  // If a quest passes its deadline, remind once on the following morning.
+  S.quests.forEach(q=>{
+   if(q.done||!q.due)return;
+   const date=new Date(q.due+'T09:00:00');
+   if(!isNaN(date)){date.setDate(date.getDate()+1);add('overdue:'+q.id,fill(pk(NO,q.id),q.title),date)}
+  });
+  // Keep a rolling 30-day schedule so daily reminders remain queued while the app is closed.
+  for(let day=0;day<30;day++){
+   const date=new Date();
+   date.setHours(12,0,0,0);
+   date.setDate(date.getDate()+day);
+   const key=fd(date);
+   S.missions.filter(m=>m.rem&&on(m,key)&&!m.log[key]).forEach(m=>{
+    add('mission:'+m.id+':'+key,['🔥 Daily Mission reminder',m.title+' is still waiting. Complete it today!'],new Date(key+'T'+m.rem+':00'));
+   });
    const daily=new Date(key+'T'+pad(general[0])+':'+pad(general[1])+':00');
    const unfinished=S.quests.some(q=>!q.done&&(!q.due||q.due<=key))||sched(key).some(m=>!m.log[key]);
    if(unfinished)add('daily:'+key,pk(ND,date.getDate()+date.getMonth()),daily);
   }
-  if(list.length)await LN.schedule({notifications:list});
- }catch(e){console.error('LEVEL UP notification scheduling failed',e);toast('Reminder setup failed: '+(e&&e.message?e.message:'unknown error'))}
+  if(list.length){
+   const result=await LN.schedule({notifications:list});
+   const after=await LN.getPending();
+   console.info('LEVEL UP reminders scheduled',list.length,'pending total',after.notifications.length,result);
+   if(after.notifications.length===0)throw new Error('Android did not retain any scheduled reminders');
+  }
+ }catch(e){
+  console.error('LEVEL UP notification scheduling failed',e);
+  toast('Reminder setup failed: '+(e&&e.message?e.message:'unknown error'));
+ }
 }
 async function wsync(){
  if(!NA()||!window.WidgetBridge||!window.WidgetBridge.updateWidget)return;
@@ -198,8 +231,14 @@ async function initNotifications(){
   let p=await LN.checkPermissions();
   if(p.display!=='granted')p=await LN.requestPermissions();
   S.cfg.n=p.display==='granted';
-  if(S.cfg.n){await mkch();await nsync();}
-  else toast('Allow notifications in Android Settings > Apps > LEVEL UP > Notifications.');
+  if(S.cfg.n){
+   await mkch();
+   if(typeof LN.checkExactNotificationSetting==='function'){
+    const exact=await LN.checkExactNotificationSetting();
+    if(exact&&exact.exactAlarm!=='granted')toast('For reminders at the exact selected time, allow LEVEL UP under Android Settings > Alarms & reminders.');
+   }
+   await nsync();
+  }else toast('Allow notifications in Android Settings > Apps > LEVEL UP > Notifications.');
   sv();
  }catch(e){S.cfg.n=false;sv();toast('Could not enable notifications: '+((e&&e.message)||'permission unavailable'));}
 }
