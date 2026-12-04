@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="12dp"
+    android:background="#1A1630">
+    <LinearLayout android:id="@+id/widget_header" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="vertical">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="LEVEL UP • YOUR LIFE ADVENTURE" android:textColor="#F5B942"
+            android:textStyle="bold" android:textSize="14sp"/>
+        <TextView android:id="@+id/widget_level" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:text="LEVEL 1 • 0 XP"
+            android:textColor="#ECE8FF" android:textSize="12sp"/>
+        <ProgressBar android:id="@+id/widget_progress" style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent" android:layout_height="8dp"
+            android:max="100" android:progress="0" android:progressTint="#F5B942"
+            android:progressBackgroundTint="#3A315B"/>
+        <TextView android:id="@+id/widget_streak" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:text="🔥 0 day streak"
+            android:textColor="#ECE8FF" android:textSize="11sp"/>
+    </LinearLayout>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="TODAY'S MISSIONS" android:textColor="#F5B942"
+        android:textStyle="bold" android:textSize="11sp" android:paddingTop="6dp"/>
+    <TextView android:id="@+id/widget_mission_1" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:textColor="#ECE8FF" android:textSize="12sp"
+        android:paddingTop="3dp" android:maxLines="1"/>
+    <TextView android:id="@+id/widget_mission_2" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:textColor="#ECE8FF" android:textSize="12sp"
+        android:paddingTop="3dp" android:maxLines="1"/>
+    <TextView android:id="@+id/widget_mission_3" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:textColor="#ECE8FF" android:textSize="12sp"
+        android:paddingTop="3dp" android:maxLines="1"/>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="INCOMPLETE QUESTS" android:textColor="#F5B942"
+        android:textStyle="bold" android:textSize="11sp" android:paddingTop="6dp"/>
+    <TextView android:id="@+id/widget_quest_1" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:textColor="#ECE8FF" android:textSize="12sp"
+        android:paddingTop="3dp" android:maxLines="1"/>
+    <TextView android:id="@+id/widget_quest_2" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:textColor="#ECE8FF" android:textSize="12sp"
+        android:paddingTop="3dp" android:maxLines="1"/>
+    <TextView android:id="@+id/widget_quest_3" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:textColor="#ECE8FF" android:textSize="12sp"
+        android:paddingTop="3dp" android:maxLines="1"/>
+</LinearLayout>
