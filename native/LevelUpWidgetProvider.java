@@ -37,6 +37,9 @@ public class LevelUpWidgetProvider extends AppWidgetProvider {
 
             JSONArray missions = data.optJSONArray("missions");
             JSONArray quests = data.optJSONArray("quests");
+            JSONObject active = data.optJSONObject("activeQuest");
+            views.setTextViewText(R.id.widget_active_quest, "Active Quest: " + (active == null ? "none" : active.optString("title", "Untitled")));
+            views.setTextViewText(R.id.widget_summary, "Missions done: " + data.optInt("completedMissions", 0) + " • Pending quests: " + data.optInt("pendingQuests", 0));
             setRow(context, views, R.id.widget_mission_1, missions, 0, "mission");
             setRow(context, views, R.id.widget_mission_2, missions, 1, "mission");
             setRow(context, views, R.id.widget_mission_3, missions, 2, "mission");
@@ -71,7 +74,7 @@ public class LevelUpWidgetProvider extends AppWidgetProvider {
         views.setViewVisibility(viewId, View.VISIBLE);
         views.setTextViewText(viewId, (done ? "✓ " : "○ ") + title);
         Intent intent = new Intent(context, MainActivity.class);
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         intent.putExtra("levelup_widget_type", type);
         intent.putExtra("levelup_widget_id", id);
         int request = (type.equals("mission") ? 1000 : 2000) + index;
