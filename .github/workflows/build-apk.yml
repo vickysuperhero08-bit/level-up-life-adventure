@@ -44,6 +44,44 @@ jobs:
           npx cap add android
           npx cap sync android
 
+          # Install native home-screen widget and its Capacitor bridge.
+          JAVA_DIR=android/app/src/main/java/com/levelup/lifeadventure
+          mkdir -p "$JAVA_DIR" android/app/src/main/res/layout android/app/src/main/res/xml
+          cp native/WidgetBridgePlugin.java "$JAVA_DIR/WidgetBridgePlugin.java"
+          cp native/LevelUpWidgetProvider.java "$JAVA_DIR/LevelUpWidgetProvider.java"
+          cp native/levelup_widget.xml android/app/src/main/res/layout/levelup_widget.xml
+          cp native/levelup_widget_info.xml android/app/src/main/res/xml/levelup_widget_info.xml
+          cat > "$JAVA_DIR/MainActivity.java" <<'JAVA'
+          package com.levelup.lifeadventure;
+
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(WidgetBridgePlugin.class);
+                  super.onCreate(savedInstanceState);
+              }
+          }
+          JAVA
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          receiver = '''
+              <receiver android:name=".LevelUpWidgetProvider" android:label="LEVEL UP" android:exported="true">
+                  <intent-filter>
+                      <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                  </intent-filter>
+                  <meta-data android:name="android.appwidget.provider" android:resource="@xml/levelup_widget_info" />
+              </receiver>
+          '''
+          if "LevelUpWidgetProvider" not in s:
+              s = s.replace("</application>", receiver + "\n</application>")
+          p.write_text(s)
+          PY
+
           sed -i 's#</manifest>#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.RECORD_AUDIO"/><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/><uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/><uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/></manifest>#' android/app/src/main/AndroidManifest.xml
 
           pip install pillow
