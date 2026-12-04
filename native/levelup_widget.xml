@@ -31,6 +31,12 @@
     <TextView android:id="@+id/widget_mission_3" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:textColor="#ECE8FF" android:textSize="12sp"
         android:paddingTop="3dp" android:maxLines="1"/>
+    <TextView android:id="@+id/widget_active_quest" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:text="Active Quest: none"
+        android:textColor="#ECE8FF" android:textSize="11sp" android:paddingTop="5dp" android:maxLines="1"/>
+    <TextView android:id="@+id/widget_summary" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:text="Missions done: 0 • Pending quests: 0"
+        android:textColor="#9A93C0" android:textSize="10sp" android:paddingTop="3dp"/>
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:text="INCOMPLETE QUESTS" android:textColor="#F5B942"
         android:textStyle="bold" android:textSize="11sp" android:paddingTop="6dp"/>
